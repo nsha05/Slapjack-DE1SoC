@@ -2,7 +2,7 @@
 
 A two-player Slapjack game running bare-metal on the DE1-SoC's Nios V (RISC-V) soft processor. It uses VGA output with double buffering, interrupt-driven pushbutton input, and sound through the audio codec.
 
-![Screens](docs/img/screens.png)
+![Screens](img/screens.png)
 <sub>Intro, mid-game, and game-over screens, composited from the game's own sprite data.</sub>
 
 ## How to play
