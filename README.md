@@ -2,7 +2,7 @@
 
 A two-player Slapjack game running on the DE1-SoC's RISC-V processor. It uses VGA output with double buffering, interrupt-driven pushbutton input, and sound through audio FIFOs.
 
-![Screens](img/screens.png)
+![Gameplay demo](img/slapjack.gif)
 
 ## How to play
 
