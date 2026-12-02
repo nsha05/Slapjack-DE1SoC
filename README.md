@@ -1,13 +1,12 @@
 # Slapjack on the DE1-SoC
 
-A two-player Slapjack game running bare-metal on the DE1-SoC's Nios V (RISC-V) soft processor. It uses VGA output with double buffering, interrupt-driven pushbutton input, and sound through the audio codec.
+A two-player Slapjack game running on the DE1-SoC's RISC-V processor. It uses VGA output with double buffering, interrupt-driven pushbutton input, and sound through audio FIFOs.
 
 ![Screens](img/screens.png)
-<sub>Intro, mid-game, and game-over screens, composited from the game's own sprite data.</sub>
 
 ## How to play
 
-Cards flip onto the table one at a time, alternating between players. When a **Jack** shows up, LED9 lights and a slap window opens. The first player to hit their button takes the round.
+Cards flip onto the table one at a time, alternating between players. When a **Jack** is flipped, the first player to hit their assigned button wins the round.
 
 | Control | Action |
 |---|---|
@@ -15,18 +14,11 @@ Cards flip onto the table one at a time, alternating between players. When a **J
 | `KEY3` | Player 2 slap |
 | `KEY2` | Continue after a round is won |
 
-| LED | Meaning |
-|---|---|
-| `LEDR1` / `LEDR3` | Player 1 / Player 2 is flipping |
-| `LEDR9` | Jack on the table: slap now |
-| `LEDR0` / `LEDR1` | Who won the slap |
-| All on | Game over |
-
-When the deck runs out, whoever won more slaps wins the game.
+When the deck runs out, the player who won the most rounds wins the game.
 
 ## How it works
 
-The game is a 12-state FSM driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the exact edge with no polling. The ISR only accepts input while `slap_window_open` is set, which keeps early presses from counting.
+The game is a 12-state FSM driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the edge without polling. The Interrupt Service Routine (ISR) only accepts input while `slap_window_open` is set, which keeps early presses from being registered.
 
 ```mermaid
 stateDiagram-v2
@@ -48,11 +40,6 @@ stateDiagram-v2
     P2_ANIM --> END_GAME: deck empty
 ```
 
-- **Graphics:** 320×240 RGB565 frames are drawn into a back buffer, and the buffers swap on vertical sync to avoid tearing. All 52 cards plus the card back are 75×107 sprites stored as C arrays.
-- **Input:** `mtvec` points to a custom `trap_handler`, which decodes `mcause` and dispatches to the KEY ISR.
-- **Timing:** the interval timer paces turns at 3 seconds.
-- **Audio:** 8 kHz samples are written into the audio codec FIFO for the slap sound.
-
 ## Project layout
 
 ```
@@ -61,26 +48,13 @@ src/
   game.c/.h       deck state and card helpers
   input.c/.h      KEY interrupts, trap handler, interval timer
   graphics.c/.h   pixel buffer, sprites, flip animations
-  audio.c/.h      audio codec playback
+  audio.c/.h      audio playback
   hw.h            DE1-SoC memory map
   assets/
-    cards.c/.h    52 card sprites + card back, plus the all_cards lookup table
+    cards.c/.h    52 card sprites and card back
     screens.c/.h  backgrounds and win/tie banners
     sounds.c/.h   sound effect samples
-tools/
-  amalgamate.py   bundle src/ into one file for CPUlator
-  img2c.py        PNG -> RGB565 C array
-  export_png.py   C arrays -> PNGs
-```
 
-## Building
-
-**On the board** (Intel FPGA Monitor Program / RISC-V GCC): add every `.c` file in `src/` and `src/assets/` to the project.
-
-**On [CPUlator](https://cpulator.01xz.net/?sys=rv32-de1soc)**, which only accepts a single file:
-
-```sh
-python3 tools/amalgamate.py
 ```
 
 Then load `build/slapjack_single.c`.
