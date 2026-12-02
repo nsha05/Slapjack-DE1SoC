@@ -20,26 +20,6 @@ When the deck runs out, the player who won the most rounds wins the game.
 
 The game is a 12-state FSM driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the edge without polling. The Interrupt Service Routine (ISR) only accepts input while `slap_window_open` is set, which keeps early presses from being registered.
 
-```mermaid
-stateDiagram-v2
-    [*] --> INTRO
-    INTRO --> WAIT_START: KEY0
-    WAIT_START --> P1_FLIP
-    P1_FLIP --> P1_ANIM
-    P1_FLIP --> JACK_DETECTED: jack
-    P1_ANIM --> P2_FLIP
-    P2_FLIP --> P2_ANIM
-    P2_FLIP --> JACK_DETECTED: jack
-    P2_ANIM --> P1_FLIP
-    JACK_DETECTED --> WAIT_SLAP: open slap window
-    WAIT_SLAP --> WINNER_1: KEY0 IRQ
-    WAIT_SLAP --> WINNER_2: KEY3 IRQ
-    WINNER_1 --> WAIT_START: KEY2
-    WINNER_2 --> WAIT_START: KEY2
-    P1_ANIM --> END_GAME: deck empty
-    P2_ANIM --> END_GAME: deck empty
-```
-
 ## Project layout
 
 ```
