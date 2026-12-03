@@ -18,7 +18,7 @@ When the deck runs out, the player who won the most rounds wins the game.
 
 ## How it works
 
-The game is a 12-state FSM driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the edge without polling. The Interrupt Service Routine (ISR) only accepts input while `slap_window_open` is set, which keeps early presses from being registered.
+The game is FSM driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the edge without polling. The Interrupt Service Routine (ISR) only accepts input while `slap_window_open` is set, which keeps early presses from being registered.
 
 ## Project layout
 
@@ -29,19 +29,10 @@ src/
   input.c/.h      KEY interrupts, trap handler, interval timer
   graphics.c/.h   pixel buffer, sprites, flip animations
   audio.c/.h      audio playback
-  hw.h            DE1-SoC memory map
+  hw.h            DE1-SoC FPGA memory mapping
   assets/
     cards.c/.h    52 card sprites and card back
     screens.c/.h  backgrounds and win/tie banners
     sounds.c/.h   sound effect samples
 
-```
-
-Then load `build/slapjack_single.c`.
-
-## Changing the art
-
-```sh
-python3 tools/export_png.py                                  # dump current sprites to assets_png/
-python3 tools/img2c.py my_card.png jackS --size 75x107       # convert a new image
 ```
