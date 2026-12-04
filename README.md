@@ -18,7 +18,7 @@ When the deck runs out, the player who won the most rounds wins the game.
 
 ## How it works
 
-The game is FSM driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the edge without polling. The Interrupt Service Routine (ISR) only accepts input while `slap_window_open` is set, which keeps early presses from being registered.
+The game is runs on a Finite State Machine (FSM) driven from `main()`. Button presses arrive asynchronously through a machine-external interrupt (IRQ 18), so a slap is registered on the edge without polling. The Interrupt Service Routine (ISR) only accepts input while `slap_window_open` is set, which keeps early presses from being registered.
 
 ## Project layout
 
